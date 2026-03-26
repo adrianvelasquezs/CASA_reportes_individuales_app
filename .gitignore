@@ -8,3 +8,10 @@ exploration/
 # Data
 data/
 raw/
+
+# Build artifacts
+exam_report_app/
+.pyinstaller/
+*.app
+*.exe
+*.zip
