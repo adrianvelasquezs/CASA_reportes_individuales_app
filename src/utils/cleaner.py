@@ -119,21 +119,21 @@ def _first_notna(series: pd.Series):
 def _sort_metric(col_name: str) -> tuple:
     if col_name == "codigo":
         return (0, 0, 0)
-    if col_name in {"usuario", "nombre", "apellido"}:
-        return ({"usuario": 1, "nombre": 2, "apellido": 3}[col_name], 0, 0)
+    if col_name in {"usuario", "nombre", "apellido", "email"}:
+        return ({"usuario": 1, "nombre": 2, "apellido": 3, "email": 4}[col_name], 0, 0)
 
     m = re.match(r"^nota_s(\d+)_p(\d+)$", col_name)
     if m:
         sec, att = map(int, m.groups())
-        return (4, att, sec)
+        return (5, att, sec)
 
     m = re.match(r"^nota_total_p(\d+)$", col_name)
     if m:
-        return (5, int(m.group(1)), 0)
+        return (6, int(m.group(1)), 0)
 
     m = re.match(r"^tiempo_minutos_p(\d+)$", col_name)
     if m:
-        return (6, int(m.group(1)), 0)
+        return (7, int(m.group(1)), 0)
 
     return (9, 0, 0)
 
@@ -169,7 +169,7 @@ def build_cohort_student_summaries(
         temp["out_of"] = pd.to_numeric(temp["out_of"], errors="coerce")
         temp["section"] = pd.to_numeric(temp["section"], errors="coerce")
 
-        for opt in ("username", "firstname", "lastname", "attempt_start", "attempt_end"):
+        for opt in ("username", "firstname", "lastname", "email", "attempt_start", "attempt_end"):
             if opt not in temp.columns:
                 temp[opt] = pd.NA
 
@@ -179,7 +179,7 @@ def build_cohort_student_summaries(
             temp[
                 [
                     "cohorte", "aparicion", "codigo", "username", "firstname",
-                    "lastname", "attempt_start", "attempt_end", "section",
+                    "lastname", "email", "attempt_start", "attempt_end", "section",
                     "score", "out_of",
                 ]
             ]
@@ -203,6 +203,7 @@ def build_cohort_student_summaries(
                 usuario=("username", _first_notna),
                 nombre=("firstname", _first_notna),
                 apellido=("lastname", _first_notna),
+                email=("email", _first_notna),
             )
             .set_index("codigo")
         )
